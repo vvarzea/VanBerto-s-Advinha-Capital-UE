@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
 <title>Adivinha a Capital 🏛️</title>
-<link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@700;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/topojson/3.0.2/topojson.min.js"></script>
 <style>
@@ -352,6 +352,178 @@ body::after{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;
 @keyframes qCardIn{from{opacity:0;transform:scale(0.94) translateY(12px);}
   to{opacity:1;transform:scale(1) translateY(0);}}
 
+
+/* ═══════════════════════════════════════════════════════════════════
+   TEMA "Central de Missões" — Adivinha a Capital (UE)
+   Contornos grossos, botões 3D com sombra dura, cartão final com estatísticas,
+   pontinhos dourados e animações — com o azul-marinho e o dourado da UE.
+   ═══════════════════════════════════════════════════════════════════ */
+:root{--ink:#010617;--navy:#0f1d55;--navy2:#1b2f86;--gold:#FFD600;--goldsh:#7a6200;--soft:#9cc4ff;--blue:#4d8dff;}
+
+/* fundo: pontinhos dourados suaves */
+body::before{
+  background:
+    radial-gradient(rgba(255,214,0,.20) 1.5px,transparent 1.8px) 0 0/24px 24px,
+    radial-gradient(ellipse at 20% 20%,rgba(21,101,255,0.20),transparent 55%),
+    radial-gradient(ellipse at 80% 80%,rgba(156,39,176,0.15),transparent 55%),
+    linear-gradient(160deg,#02040f,#060a1e,#080520);
+}
+body::after{opacity:.55;animation:none;}
+
+.htitle,#scoreTxt,#progTxt,#countryName,.opt-btn,.mcard h2,.mscore,.bplay,.bsec,.bcopy,.dbtn,.name-row label,
+#fixed-robot-name,#streakBadge,#fbk,.es-val,.es-lbl,.wrong-item,#wrongTitle{font-family:'Fredoka One','Fredoka',cursive;font-weight:400;}
+
+/* ── BARRA DE TOPO (cartão) ── */
+#wrap{padding:8px 8px 0;}
+#hud{height:auto;min-height:54px;padding:6px 12px;border-radius:18px;
+  background:linear-gradient(155deg,var(--navy),#0a1236);
+  border:3px solid var(--gold);box-shadow:0 5px 0 var(--goldsh),0 0 40px rgba(0,60,255,.18);backdrop-filter:none;}
+#scoreTxt{background:var(--gold);color:var(--ink);border:2.5px solid var(--ink);border-radius:20px;box-shadow:0 2px 0 var(--ink);
+  padding:2px 11px;text-shadow:none;width:max-content;}
+#hudL{gap:3px;min-width:0;}
+.heart{filter:drop-shadow(0 1.5px 0 var(--ink));}
+.heart.lost{filter:grayscale(1);}
+#progTxt{background:#0a1236;color:#fff !important;border:2.5px solid var(--ink);border-radius:10px;
+  box-shadow:0 2px 0 var(--ink),inset 0 0 0 1px rgba(255,214,0,.25);padding:3px 12px;}
+.hbtn{background:var(--navy2);color:#fff;border:2.5px solid var(--ink);border-radius:10px;box-shadow:0 3px 0 var(--ink);
+  transition:transform .08s,box-shadow .08s,background .12s;}
+.hbtn:hover{background:#2540a8;transform:translateY(-1px);box-shadow:0 4px 0 var(--ink);}
+.hbtn:active{transform:translateY(3px);box-shadow:0 0 0 var(--ink);}
+.hbtn:focus-visible,.bplay:focus-visible,.bsec:focus-visible,.dbtn:focus-visible,.opt-btn:focus-visible,.bcopy:focus-visible{outline:3px solid var(--gold);outline-offset:3px;}
+#streakBadge{background:#ff8c00;color:var(--ink);border:2.5px solid var(--ink);box-shadow:0 2px 0 var(--ink);}
+
+/* barra de progresso */
+#progBar{top:6px;left:12px;height:8px;border-radius:6px;border:2px solid var(--ink);box-shadow:0 2px 0 var(--ink);
+  background:linear-gradient(90deg,#4ade80,var(--blue),var(--gold));background-size:200% 100%;}
+
+/* ── PERGUNTA ── */
+#gameArea{padding-top:clamp(18px,3vw,26px);}
+#qCard{background:linear-gradient(155deg,var(--navy),#0a1236);border:3px solid var(--gold);border-radius:20px;
+  box-shadow:0 5px 0 var(--goldsh),0 0 40px rgba(0,60,255,.18);backdrop-filter:none;}
+#qCard.hard-mode{border-color:#ff8c00;box-shadow:0 5px 0 #8a4a00,0 0 40px rgba(255,120,0,.15);}
+#countryName{text-shadow:0 3px 0 var(--ink);}
+#flagCanvas{border:3px solid var(--ink);border-radius:12px;box-shadow:0 5px 0 var(--ink);}
+#qCard.hard-mode #flagCanvas{box-shadow:0 5px 0 var(--ink);}
+#timerWrap{display:none !important;}
+
+/* opções */
+.opt-btn{background:var(--navy2);color:#fff;border:3px solid var(--ink);border-radius:16px;box-shadow:0 4px 0 var(--ink);
+  transition:transform .08s,box-shadow .08s,background .12s;}
+.opt-btn:hover:not(:disabled){background:#2540a8;color:#fff;border-color:var(--ink);transform:translateY(-3px);box-shadow:0 7px 0 var(--ink);}
+.opt-btn:active:not(:disabled){transform:translateY(3px);box-shadow:0 1px 0 var(--ink);}
+.opt-btn.correct{background:#4ade80 !important;color:var(--ink) !important;border-color:var(--ink) !important;
+  transform:none !important;box-shadow:0 4px 0 var(--ink) !important;animation:optPop .55s cubic-bezier(.34,1.56,.64,1) both;}
+.opt-btn.wrong{background:#ff6b81 !important;color:var(--ink) !important;border-color:var(--ink) !important;box-shadow:0 4px 0 var(--ink) !important;animation:optShake .45s ease;}
+.opt-btn:disabled{opacity:1;}
+.opt-btn:disabled:not(.correct):not(.wrong){opacity:.6;}
+@keyframes optPop{0%{transform:scale(1)}35%{transform:scale(1.12) rotate(-2deg)}70%{transform:scale(.97) rotate(1deg)}100%{transform:scale(1)}}
+@keyframes optShake{0%,100%{transform:translateX(0)}20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(3px)}}
+.spark{position:absolute;left:50%;top:50%;font-size:15px;line-height:1;pointer-events:none;z-index:5;animation:sparkFly .9s ease-out forwards;}
+@keyframes sparkFly{0%{transform:translate(-50%,-50%) scale(.4);opacity:1}100%{transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(1.2) rotate(var(--rot));opacity:0}}
+.opt-btn{position:relative;}
+
+/* feedback central: cartaz */
+#fbk{background:var(--navy);border:4px solid var(--ink);border-radius:20px;box-shadow:0 6px 0 var(--ink),0 0 0 3px var(--gold);
+  padding:.25em .8em .3em;text-shadow:0 2px 0 var(--ink);white-space:nowrap;}
+#fbk.ok{color:#fff;}#fbk.ng{color:#ff8da0;}
+#fbk.ok{box-shadow:0 6px 0 var(--ink),0 0 0 3px #4ade80;}
+#fbk.ng{box-shadow:0 6px 0 var(--ink),0 0 0 3px #ff6b81;}
+
+/* ── MODAIS ── */
+.mbg{background:rgba(2,6,23,.88);backdrop-filter:blur(8px);overflow:hidden;}
+.mbg::before{content:'';position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(ellipse 70% 55% at 50% 45%,rgba(255,214,0,.16),transparent 62%);animation:ueGlow 6s ease-in-out infinite;}
+@keyframes ueGlow{0%,100%{opacity:.35;transform:scale(1)}33%{opacity:1;transform:scale(1.06) translate(1%,-1%)}66%{opacity:.6;transform:scale(.97)}}
+.movl{padding:12px 12px 44px;}
+.mcard{width:min(560px,96vw);max-height:calc(100vh - 56px);max-height:calc(100dvh - 56px);
+  padding:clamp(16px,3vw,26px) clamp(14px,3vw,24px) clamp(14px,2.5vw,22px);
+  background:linear-gradient(155deg,var(--navy),#0a1236);border:3px solid var(--gold);border-radius:18px;
+  box-shadow:0 5px 0 var(--goldsh),0 0 40px rgba(0,60,255,.18);animation:cardPop .25s cubic-bezier(.34,1.56,.64,1) both;}
+@keyframes cardPop{from{transform:scale(.88) rotate(-1.5deg);opacity:0}to{transform:scale(1) rotate(0);opacity:1}}
+.mcard h2{font-size:clamp(1.35rem,5vw,1.9rem);line-height:1.2;text-shadow:0 3px 0 var(--ink);
+  border-bottom:3px dotted rgba(255,214,0,.35);padding-bottom:10px;margin-bottom:12px;}
+.mcard p{color:var(--soft);font-weight:800;font-size:clamp(.8rem,2.2vw,.95rem);line-height:1.5;margin-bottom:12px;}
+.mcard p b{color:#fff;}
+.mscore{color:var(--gold);text-shadow:0 4px 0 var(--ink);}
+#endTitle{border-bottom:0;padding-bottom:0;margin-bottom:4px;}
+#endEmoji,.mcard>div:first-child{filter:drop-shadow(0 4px 0 rgba(0,0,0,.5));animation:trophyBob 2.6s ease-in-out infinite;}
+@keyframes trophyBob{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-4px) rotate(-4deg)}}
+
+.name-row{margin:0 0 12px;}
+.name-row label{text-shadow:0 2px 0 var(--ink);}
+.name-row input{background:#0a1236;color:#fff;border:3px solid rgba(255,214,0,.85);border-radius:12px;box-shadow:0 3px 0 var(--ink);max-width:none;}
+.name-row input:focus{box-shadow:0 3px 0 var(--ink);outline:3px solid var(--blue);outline-offset:2px;}
+.name-row input::placeholder{color:rgba(255,214,0,.5);}
+
+.diff-row{gap:8px;margin-bottom:12px;}
+.dbtn{background:var(--navy2);color:#fff;border:2.5px solid var(--ink);border-radius:18px;box-shadow:0 3px 0 var(--ink);
+  padding:.4rem .9rem;font-size:clamp(.82rem,2.6vw,.95rem);line-height:1.25;transition:transform .08s,box-shadow .08s,background .12s;}
+.dbtn small{display:block;font-size:.68em;opacity:.85;font-family:'Nunito',sans-serif;font-weight:800;}
+.dbtn:hover{background:#2540a8;}
+.dbtn:active{transform:translateY(2px);box-shadow:0 1px 0 var(--ink);}
+.dbtn.on{color:var(--ink);}
+#d1.on{background:#4ade80;}#d2.on{background:var(--gold);}#d3.on{background:#ff6b81;}
+
+.bplay{background:linear-gradient(180deg,#ffe066,#ffc800);color:var(--ink);border:3px solid var(--ink);border-radius:14px;box-shadow:0 4px 0 var(--ink);
+  padding:10px 26px;margin-top:6px;font-size:clamp(1rem,3.6vw,1.2rem);transition:transform .08s,box-shadow .08s,background .12s;}
+.bplay:hover{background:linear-gradient(180deg,#fff08a,#ffd633);transform:translateY(-2px);box-shadow:0 6px 0 var(--ink);}
+.bplay:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink);}
+.bsec,.bcopy{background:var(--navy2);color:#fff;border:3px solid var(--ink);border-radius:14px;box-shadow:0 4px 0 var(--ink);
+  padding:9px 22px;margin-top:8px;font-size:clamp(.95rem,3.2vw,1.1rem);transition:transform .08s,box-shadow .08s,background .12s;}
+.bsec:hover,.bcopy:hover{background:#2540a8;transform:translateY(-2px);box-shadow:0 6px 0 var(--ink);border-color:var(--ink);}
+.bsec:active,.bcopy:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink);}
+.bcopy.copied{background:#4ade80;color:var(--ink);border-color:var(--ink);}
+.btn-row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:10px;}
+.btn-row .bplay,.btn-row .bsec,.btn-row .bcopy{margin-top:0;}
+
+/* estatísticas finais */
+#endStats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0 8px;}
+.endStat{background:#0a1236;border:2px solid rgba(255,214,0,.5);border-radius:12px;box-shadow:0 3px 0 var(--ink);padding:7px 6px;}
+.endStat .es-val{color:var(--gold);text-shadow:none;}
+.endStat .es-lbl{color:#fff;opacity:.85;}
+#euMapWrap{border:3px solid var(--ink);border-radius:14px;box-shadow:0 3px 0 var(--ink),0 0 0 2px rgba(255,214,0,.4);}
+.wrong-item{background:#0a1236;border:2px solid rgba(255,214,0,.4);border-radius:12px;box-shadow:0 3px 0 var(--ink);}
+.wrong-item canvas{border:2px solid var(--ink);}
+.wrong-item .wi-capitals{color:#ff8da0;}
+#wrongTitle{color:var(--gold);}
+
+/* mascote e etiquetas */
+#fixed-vb-robot,#fixed-vb-robot:hover{filter:drop-shadow(0 4px 0 rgba(0,0,0,.45)) drop-shadow(0 0 12px #7dd3fc);}
+#fixed-robot-name{color:var(--ink);text-shadow:none;background:var(--gold);border:2px solid var(--ink);border-radius:999px;
+  box-shadow:0 2px 0 var(--ink);padding:0 9px;font-size:clamp(.65rem,1.5vw,.8rem);}
+#prof-tag{color:#fff;background:var(--navy);border:2px solid var(--gold);border-radius:999px;box-shadow:0 2px 0 var(--ink);padding:1px 11px;text-shadow:none;font-weight:800;}
+
+@media(max-width:699px){#endStats{gap:5px}.endStat .es-lbl{font-size:9px}}
+@media(max-height:520px) and (orientation:landscape){
+  .mcard>div:first-child,#endEmoji{display:none;}
+  .movl{padding:8px 8px 40px;}
+  .mcard{max-height:calc(100vh - 48px);max-height:calc(100dvh - 48px);padding:12px 16px;}
+  .mcard h2{margin-bottom:8px;padding-bottom:6px;}
+  .mcard p{margin-bottom:6px;}
+  .diff-row{margin-bottom:6px;}
+  .bplay,.bsec,.bcopy{padding:6px 16px;font-size:1rem;}
+}
+@media(prefers-reduced-motion:reduce){.mcard,.mbg::before,.opt-btn.correct,.opt-btn.wrong,.spark,#endEmoji{animation:none !important;}}
+html.no-anim .mbg::before,html.no-anim .spark{animation:none !important;}
+
+#progBar[style*="width:0%"]{border-width:0;box-shadow:none;}
+
+/* telemóvel deitado: tudo mais compacto */
+@media(max-height:520px) and (orientation:landscape){
+  #wrap{padding:4px 6px 0;}
+  #hud{min-height:0;padding:3px 10px;flex-direction:row;}
+  #hudL{flex-direction:row;align-items:center;gap:8px;}
+  #scoreTxt{font-size:15px;}
+  .hbtn{width:30px;height:30px;font-size:14px;}
+  #progBar{top:2px;}
+  #gameArea{padding:8px 12px 8px;gap:6px;justify-content:flex-start;}
+  #qCard{padding:6px 14px 8px;gap:4px;max-width:min(560px,70vw);}
+  #countryName{font-size:18px;}
+  #flagCanvas{width:min(120px,22vh * 1.55);}
+  #optGrid{max-width:min(560px,70vw);gap:6px;}
+  .opt-btn{padding:6px 8px;font-size:14px;border-radius:12px;}
+  #fbk{font-size:24px;}
+}
 </style>
 </head>
 <body>
@@ -389,15 +561,7 @@ body::after{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;
       <div id="countryName">Portugal</div>
       <div id="flagWrap">
         <canvas id="flagCanvas" width="440" height="284"></canvas>
-        <div id="timerWrap">
-          <svg id="timerSvg" width="46" height="46" viewBox="0 0 46 46">
-            <circle cx="23" cy="23" r="19" fill="rgba(4,8,28,0.88)" stroke="rgba(255,255,255,0.08)" stroke-width="3.5"/>
-            <circle id="timerArc" cx="23" cy="23" r="19" fill="none"
-              stroke="#FFD600" stroke-width="3.5" stroke-linecap="round"
-              stroke-dasharray="119.4" stroke-dashoffset="0"/>
-            <text id="timerTxt" x="23" y="24">20</text>
-          </svg>
-        </div>
+
       </div>
     </div>
 
@@ -418,15 +582,15 @@ body::after{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;
   <div class="mcard">
     <div style="font-size:48px;margin-bottom:6px;">🏛️</div>
     <h2>Adivinha a Capital</h2>
-    <p>Aparece a bandeira e o nome do país.<br>Escolhe a capital correta entre 4 opções!<br>Tens ❤️❤️❤️ <b>3 vidas</b> — boa sorte!</p>
+    <p>Aparece a bandeira e o nome do país.<br>Escolhe a capital certa entre 4 opções!<br>Tens ❤️❤️❤️ <b>3 vidas</b> — sem pressas!</p>
     <div class="name-row">
       <label for="playerName">O teu nome:</label>
       <input type="text" id="playerName" maxlength="22" placeholder="Escreve o teu nome…" autocomplete="off" lang="pt-PT" spellcheck="true" inputmode="text">
     </div>
     <div class="diff-row">
-      <button class="dbtn on" id="d1" onclick="setDiff(1)">😊 Fácil<br><small>20s · bandeira+nome</small></button>
-      <button class="dbtn" id="d2" onclick="setDiff(2)">⚡ Normal<br><small>14s · distractores difíceis</small></button>
-      <button class="dbtn" id="d3" onclick="setDiff(3)">🔥 Difícil<br><small>10s · só a bandeira</small></button>
+      <button class="dbtn on" id="d1" onclick="setDiff(1)">😊 Fácil<br><small>bandeira + nome</small></button>
+      <button class="dbtn" id="d2" onclick="setDiff(2)">⚡ Normal<br><small>opções parecidas</small></button>
+      <button class="dbtn" id="d3" onclick="setDiff(3)">🔥 Difícil<br><small>só a bandeira</small></button>
     </div>
     <button class="bplay" onclick="startGame()">🎮 Jogar!</button>
   </div>
@@ -442,7 +606,7 @@ body::after{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;
     <p id="endTxt" style="margin-top:6px;"></p>
     <!-- Stats row -->
     <div id="endStats">
-      <div class="endStat"><span class="es-val" id="esTime">0:00</span><span class="es-lbl">Tempo</span></div>
+      <div class="endStat"><span class="es-val" id="esCorrect">0</span><span class="es-lbl">Certas</span></div>
       <div class="endStat"><span class="es-val" id="esStreak">0</span><span class="es-lbl">Melhor Streak</span></div>
       <div class="endStat"><span class="es-val" id="esPct">0%</span><span class="es-lbl">Precisão</span></div>
     </div>
@@ -453,9 +617,11 @@ body::after{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;
       <div id="wrongTitle">❌ Capitais para rever:</div>
       <div id="wrongList"></div>
     </div>
-    <button class="bplay" onclick="startGame()">🔄 Jogar outra vez</button>
-    <br><button class="bcopy" id="btnCopy" onclick="copyResult()">📋 Copiar resultado</button>
-    <br><button class="bsec" onclick="showStart()">🏠 Início</button>
+    <div class="btn-row">
+      <button class="bplay" onclick="startGame()">🔄 Jogar outra vez</button>
+      <button class="bsec" onclick="showStart()">🏠 Início</button>
+    </div>
+    <button class="bcopy" id="btnCopy" onclick="copyResult()">📋 Copiar resultado</button>
   </div>
 </div>
 
@@ -574,7 +740,6 @@ function animConfetti(){
 }
 
 // ─── TIME TRACKING ─────────────────────────────────────────────
-let gameStartTime = 0;
 let bestStreak = 0;
 
 // ─── EU MAP DATA (simplified country paths) ────────────────────
@@ -583,9 +748,6 @@ function copyResult(){
   const nWrong = wrongLog.length;
   const nCorrect = total - nWrong;
   const pct = Math.round((nCorrect/total)*100);
-  const elapsed = Math.floor((Date.now() - gameStartTime)/1000);
-  const mins = Math.floor(elapsed/60);
-  const secs = elapsed % 60;
   const diffName = diff===1?'Fácil':diff===2?'Normal':'Difícil';
   
   let txt = '\u{1f3db}\ufe0f Adivinha a Capital \u2014 VanBerto\'s\n';
@@ -594,7 +756,6 @@ function copyResult(){
   txt += '\u2b50 Pontua\u00e7\u00e3o: ' + score + ' pts\n';
   txt += '\u2705 Certas: ' + nCorrect + '/' + total + ' (' + pct + '%)\n';
   txt += '\ud83d\udd25 Melhor streak: ' + bestStreak + '\n';
-  txt += '\u23f1\ufe0f Tempo: ' + mins + ':' + (secs<10?'0':'') + secs + '\n';
   txt += '\ud83d\udcca Dificuldade: ' + diffName + '\n';
   if(wrongLog.length > 0){
     txt += '\n\u274c Para rever:\n';
@@ -877,59 +1038,11 @@ function getDistractors(correct){
 let score=0, lives=3, diff=1, sndOn=true;
 let queue=[], qIdx=0, current=null, locked=false;
 let streak=0, wrongLog=[];
-let timerInterval=null, timerLeft=20;
-const CIRC = 2*Math.PI*19; // r=19 → 119.4
 
 function shuffle(a){let b=[...a];for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]];}return b;}
 function setDiff(d){diff=d;[1,2,3].forEach(i=>document.getElementById('d'+i).classList.toggle('on',i===d));}
 
-// ─── TIMER ──────────────────────────────────────────────────────
-function timerSecs(){return diff===1?20:diff===2?14:10;}
-
-function startTimer(){
-  clearInterval(timerInterval);
-  timerLeft=timerSecs();
-  const wrap=document.getElementById('timerWrap');
-  const arc=document.getElementById('timerArc');
-  const txt=document.getElementById('timerTxt');
-  wrap.classList.remove('urgent');
-  arc.style.strokeDashoffset='0';
-  txt.textContent=timerLeft;
-  const total=timerLeft;
-  timerInterval=setInterval(()=>{
-    timerLeft--;
-    arc.style.strokeDashoffset=(CIRC*(1-timerLeft/total)).toFixed(2);
-    txt.textContent=timerLeft;
-    if(timerLeft<=Math.max(3,Math.floor(total*0.25))) wrap.classList.add('urgent');
-    if(timerLeft<=0){
-      clearInterval(timerInterval);
-      if(!locked){
-        locked=true;
-        revealIfHard();
-        const tLife = lives;
-        lives--; updateHUD();
-        const thEl = document.getElementById('h'+tLife);
-        if(thEl){thEl.classList.remove('lost');thEl.classList.add('breaking');
-          setTimeout(()=>{thEl.classList.remove('breaking');thEl.classList.add('lost');},600);}
-        updateStreak(false);
-        wrongLog.push({name:current.name, chosen:'⏱️ Tempo!', correct:current.capital});
-        highlightAnswer(-1);
-        showFbk('⏱️ Tempo!',false);
-        sndTimeout();
-        const tfw = document.getElementById('flagWrap');
-        tfw.classList.add('shake');
-        setTimeout(()=>tfw.classList.remove('shake'),500);
-        vbShake();
-        vbSay('⏱️ Tempo!<br>Era <span style="color:#FFD600">'+current.capital+'</span>');
-        speak('Tempo esgotado');
-        if(lives<=0) setTimeout(endGame,2000);
-        else setTimeout(()=>{qIdx++;nextQ();},2000);
-      }
-    }
-  },1000);
-}
-
-function stopTimer(){clearInterval(timerInterval);}
+function stopTimer(){}
 
 // ─── STREAK ─────────────────────────────────────────────────────
 function updateStreak(ok){
@@ -962,7 +1075,7 @@ function startGame(){
   document.getElementById('qCard').style.display='flex';
   document.getElementById('optGrid').style.display='grid';
   score=0; lives=3; locked=false; streak=0; wrongLog=[];
-  gameStartTime = Date.now(); bestStreak = 0;
+  bestStreak = 0;
   document.getElementById('streakBadge').style.display='none';
   updateHUD();
   queue=shuffle([...COUNTRIES]);
@@ -1035,7 +1148,6 @@ function nextQ(){
     vbSay('Qual é a capital<br>de <b style="color:#FFD600">'+current.name+'</b>?');
   }
   speak('Qual é a capital deste país?');
-  startTimer();
 }
 
 function revealIfHard(){
@@ -1069,6 +1181,7 @@ function checkAnswer(idx){
     document.getElementById('flagCanvas').classList.add('correct-glow');
     setTimeout(()=>document.getElementById('flagCanvas').classList.remove('correct-glow'),600);
     launchConfetti(25,1500);
+    capSparks(document.getElementById('opt'+idx));
     vbDance();
     vbSay('✅ Correto!<br><b style="color:#00e676">'+current.capital+'</b><br>é a capital de '+current.name+'!');
     speak(current.capital);
@@ -1098,6 +1211,18 @@ function checkAnswer(idx){
   }
 }
 
+function capSparks(el){
+  if(!el)return;
+  for(let n=0;n<8;n++){
+    const sp=document.createElement('span');
+    sp.className='spark';sp.textContent=['⭐','✨','🌟'][n%3];
+    const ang=(n/8)*Math.PI*2+Math.random()*.5,dist=30+Math.random()*34;
+    sp.style.setProperty('--dx',Math.cos(ang)*dist+'px');
+    sp.style.setProperty('--dy',Math.sin(ang)*dist*.7+'px');
+    sp.style.setProperty('--rot',(Math.random()*180-90)+'deg');
+    el.appendChild(sp);setTimeout(()=>sp.remove(),1000);
+  }
+}
 function highlightAnswer(chosen){
   [0,1,2,3].forEach(i=>{
     const b=document.getElementById('opt'+i);
@@ -1115,9 +1240,6 @@ function endGame(){
   const nWrong=wrongLog.length;
   const nCorrect=total-nWrong;
   const pct=Math.round((nCorrect/total)*100);
-  const elapsed = Math.floor((Date.now() - gameStartTime)/1000);
-  const mins = Math.floor(elapsed/60);
-  const secs = elapsed % 60;
 
   // Sounds + confetti based on result
   if(pct >= 90){ sndVictory(); launchConfetti(120, 3000); }
@@ -1130,7 +1252,7 @@ function endGame(){
   document.getElementById('endTxt').textContent=playerName+' — ✅ '+nCorrect+' certas · ❌ '+nWrong+' erros';
 
   // Stats row
-  document.getElementById('esTime').textContent = mins + ':' + (secs<10?'0':'') + secs;
+  document.getElementById('esCorrect').textContent = nCorrect + '/' + total;
   document.getElementById('esStreak').textContent = bestStreak > 0 ? '🔥 ' + bestStreak : '—';
   document.getElementById('esPct').textContent = pct + '%';
 
@@ -1285,7 +1407,7 @@ const MODAL_MSGS=[
   'Olá! Sou o VanBerto\'s 🤖<br>Vamos aprender as capitais<br>da União Europeia!',
   '🏛️ Qual é a capital<br>de Portugal? <b>Lisboa!</b>',
   '27 países, 27 capitais —<br>consegues aprender todas? 🇪🇺',
-  '🔥 No modo Difícil<br>tens apenas 8 segundos!',
+  '🔥 No modo Difícil<br>só tens a bandeira!',
   '💡 Atenção às capitais<br>parecidas — Bratislava,<br>Liubliana, Vínius...',
 ];
 let modalMsgIdx=0;
